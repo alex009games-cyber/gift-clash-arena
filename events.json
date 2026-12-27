@@ -1,0 +1,30 @@
+[
+  {
+    "id": "ev_gold_x2",
+    "title": "Золотая лихорадка x2",
+    "type": "x2_coins",
+    "startAt": 1798421514174,
+    "endAt": 1798428774174
+  },
+  {
+    "id": "ev_ads_turbo",
+    "title": "Турбо-марафон 100 реклам",
+    "type": "x2_ads",
+    "startAt": 1798423374174,
+    "endAt": 1798432374174
+  },
+  {
+    "id": "ev_rain_1",
+    "title": "Монетный дождь клуба",
+    "type": "rain",
+    "startAt": 1798443174174,
+    "endAt": 1798446774174
+  },
+  {
+    "id": "ev_wheel_disc",
+    "title": "Скидка на Колесо Клуба",
+    "type": "discount_wheel",
+    "startAt": 1798507974174,
+    "endAt": 1798529574174
+  }
+]
