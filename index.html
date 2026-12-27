@@ -916,7 +916,7 @@ const Sling = (() => {
     ctx.beginPath(); ctx.arc(W/2, H/2, 46, 0, Math.PI * 2); ctx.stroke();
     // Лузы
     for(const pk of pockets){
-      ctx.beginPath(); ctx.arc(pk.x, pk.y, PR, 0, Math.PI * 2); ctx.fillStyle = '#0A1E17'; ctx.fill();
+      ctx.beginPath(); ctx.arc(pk.x, pk.y, getPR(), 0, Math.PI * 2); ctx.fillStyle = '#0A1E17'; ctx.fill();
       ctx.lineWidth = 3; ctx.strokeStyle = '#F5B700'; ctx.stroke();
     }
     // Линия прицеливания (рогатка)
