@@ -50,7 +50,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
 .ev-ribbon.live{display:flex}
 .ev-ribbon.gold{background:var(--gold);color:var(--ink)}
 .ev-ribbon.blue{background:var(--blue);color:#fff}
-.ev-ribbon.mint{background:var(--mint);color:#fff}
+.ev-ribbon.mint{background:var(--mint);color:#fff}.ev-ribbon.ice{background:#0284C7;color:#fff}.tag.ice{background:#0284C7;color:#fff}#fx-canvas{position:fixed;inset:0;width:100vw;height:100dvh;pointer-events:none;z-index:250}.bshake{animation:bshake .22s ease}@keyframes bshake{0%,100%{transform:translate(0,0)}25%{transform:translate(-4px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-2px,-2px)}}.stamp{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6) rotate(-8deg);font-family:var(--disp);font-weight:800;font-size:20px;padding:6px 14px;border:2.5px solid var(--ink);border-radius:10px;background:var(--gold);color:var(--ink);box-shadow:0 4px 0 var(--ink);pointer-events:none;z-index:6;opacity:0;animation:stampPop .9s cubic-bezier(.22,1,.36,1) forwards}@keyframes stampPop{0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(-14deg)}22%{opacity:1;transform:translate(-50%,-50%) scale(1.12) rotate(-5deg)}75%{opacity:1;transform:translate(-50%,-62%) scale(1) rotate(-4deg)}100%{opacity:0;transform:translate(-50%,-82%) scale(.9) rotate(-2deg)}}.skin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px}.skin-b{border:2px solid var(--ink);border-radius:11px;padding:7px 4px;background:var(--paper);cursor:pointer;text-align:center;font-size:10px;font-weight:800;box-shadow:0 2px 0 var(--ink)}.skin-b.on{background:var(--gold)}.skin-sw{width:22px;height:22px;border-radius:50%;border:2px solid var(--ink);margin:0 auto 4px}.seg3{grid-template-columns:repeat(3,1fr)}.seg3 .seg-b{font-size:11px;padding:8px 4px}
 .ev-rib-l{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:800;min-width:0}
 .ev-dot{width:7px;height:7px;border-radius:50%;background:currentColor;animation:blink 1s infinite;flex-shrink:0}
 @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
@@ -138,7 +138,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
 .q-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1.5px solid var(--ink);border-radius:13px;background:var(--paper);margin-bottom:8px}
 .q-row:last-child{margin-bottom:0}
 /* WHEEL */
-.wheel-box{position:relative;width:268px;height:268px;margin:12px auto 14px}
+.wheel-box{position:relative;width:268px;height:268px;margin:24px auto 16px}
 .wheel-box canvas{width:100%;height:100%;display:block;border-radius:50%}
 .wheel-ptr{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:26px;height:30px;z-index:5}
 /* INPUTS / ADMIN */
@@ -165,6 +165,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
 </style>
 </head>
 <body>
+<canvas id="fx-canvas"></canvas>
 <div class="app">
   <!-- TOP BAR -->
   <header class="topbar">
@@ -181,7 +182,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
       <div class="hpill" title="Монеты"><span style="color:#D97706">●</span><span id="ui-coins">0</span></div>
       <div class="hpill" title="Прокруты"><span style="color:#1E50F0">◈</span><span id="ui-spins">0</span></div>
       <div class="hpill" title="Звёзды"><span style="color:#E84A27">★</span><span id="ui-stars">0</span></div>
-      <button class="ibtn" onclick="Admin.open()" title="Админ-панель событий">
+      <button class="ibtn" id="adm-gear" onclick="Admin.open()" title="Админ-панель событий">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M3 12h3M18 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/><circle cx="12" cy="12" r="3.5"/></svg>
       </button>
     </div>
@@ -208,9 +209,10 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
 
     <!-- TAB 1: CLUB GAMES -->
     <section class="page active" id="page-play">
-      <div class="seg">
-        <button class="seg-b active" id="seg-sling" onclick="switchGame('sling')">● Слинг-Шайбы</button>
-        <button class="seg-b" id="seg-safe" onclick="switchGame('safe')">⬡ Взлом Сейфа</button>
+      <div class="seg seg3">
+        <button class="seg-b active" id="seg-sling" onclick="switchGame('sling')">● Шайбы</button>
+        <button class="seg-b" id="seg-trick" onclick="switchGame('trick')">★ Трюк дня</button>
+        <button class="seg-b" id="seg-safe" onclick="switchGame('safe')">⬡ Сейф</button>
       </div>
 
       <!-- GAME 1: PHYSICS SLING CLUB -->
@@ -250,7 +252,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
             </div>
             <button class="btn btn-sm btn-paper" onclick="Safe.reset()">Новый код</button>
           </div>
-          <p class="p">Подбери 4-значный цветной код. <b>Зелёная</b> точка — точное место, <b>жёлтая</b> — цвет есть, но не там.</p>
+          <div class="seg" style="margin:6px 0 8px"><button class="seg-b active" id="safe-m-free" onclick="Safe.setMode('free')">Обычный</button><button class="seg-b" id="safe-m-daily" onclick="Safe.setMode('daily')">★ Сейф дня (+500)</button></div><p class="p" id="safe-desc">Подбери 4-значный цветной код. <b>Зелёная</b> точка — точное место, <b>жёлтая</b> — цвет есть, но не там.</p>
           <div class="sb-grid" id="sb-grid"></div>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px">
             <div class="sb-slots" id="sb-cur"></div>
@@ -282,7 +284,7 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
             <h2 class="h1" style="color:#FFFDF9;margin-top:6px">События</h2>
             <p class="p">Админ запускает ивенты прямо сейчас или планирует по расписанию — они включаются автоматически по таймеру!</p>
           </div>
-          <button class="btn btn-sm btn-gold" onclick="Admin.open()">+ Админ</button>
+          <button class="btn btn-sm btn-gold" id="adm-btn-ev" onclick="Admin.open()">+ Админ</button>
         </div>
       </div>
 
@@ -358,6 +360,19 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
       </div>
 
       <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><h3 class="h2">Косметика клуба</h3><span class="tag paper">СКИНЫ</span></div>
+        <div style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted)">ЦВЕТ СУКНА</div>
+        <div class="skin-grid" id="skin-felt"></div>
+        <div style="font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted)">СТИЛЬ ШАЙБ</div>
+        <div class="skin-grid" id="skin-puck"></div>
+      </div>
+      <div class="card card-gold">
+        <span class="tag" style="background:var(--white)">РЕФЕРАЛКА КЛУБА</span>
+        <h3 class="h2" style="margin-top:6px">Пригласи друга (+1 билет)</h3>
+        <p class="p" style="color:var(--ink)">Поделись ссылкой на дуэль — за каждого активного друга получишь +1 билет на NFT-сейф.</p>
+        <button class="btn btn-blue" style="margin-top:8px" onclick="Ref.share()">Скопировать ссылку-приглашение</button>
+      </div>
+      <div class="card">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
           <h3 class="h2">Античит физики</h3>
           <span class="tag mint" id="ac-tag">OK</span>
@@ -404,6 +419,8 @@ body::before{content:'';position:fixed;inset:0;background-image:radial-gradient(
         <option value="x2_ads">x2 Прогресс в марафоне 100 реклам</option>
         <option value="gold_puck">Золотой дроп (+100 за победу)</option>
         <option value="discount_wheel">Колесо со скидкой / Беспл. билет</option>
+        <option value="ice_table">Ледяной стол (низкое трение + синее сукно)</option>
+        <option value="mega_pockets">Гигантские лузы (быстрый хаос)</option>
         <option value="rain">Монетный дождь (раздать всем +250)</option>
       </select>
     </div>
@@ -457,6 +474,32 @@ window.closeM=id=>document.getElementById(id).classList.remove('open');
 const prize=(tag,val,txt)=>{document.getElementById('pm-tag').textContent=tag;document.getElementById('pm-val').textContent=val;document.getElementById('pm-txt').textContent=txt;openM('prize-modal');};
 
 /* === TACTILE WEB AUDIO SFX === */
+const FX={
+  parts:[],c:null,ctx:null,
+  init(){ this.c=document.getElementById("fx-canvas"); if(this.c) this.ctx=this.c.getContext("2d"); this.resize(); },
+  resize(){ if(!this.c) return; const d=Math.min(window.devicePixelRatio||1,2); this.c.width=window.innerWidth*d; this.c.height=window.innerHeight*d; if(this.ctx) this.ctx.setTransform(d,0,0,d,0,0); },
+  confetti(){
+    this.init(); const cols=["#F5B700","#E84A27","#1E50F0","#16A34A","#FFFDF9"];
+    for(let i=0;i<70;i++) this.parts.push({ x:window.innerWidth/2, y:window.innerHeight*0.35, vx:(Math.random()-0.5)*550, vy:-Math.random()*420-80, w:7+Math.random()*6, h:4+Math.random()*5, rot:Math.random()*360, vrot:(Math.random()-0.5)*18, c:cols[Math.floor(Math.random()*cols.length)], l:1.4 });
+    if(!this._act){ this._act=true; requestAnimationFrame(()=>this.loop()); }
+  },
+  stamp(t){
+    const w=document.querySelector(".board-wrap"); if(!w) return; const el=document.createElement("div"); el.className="stamp"; el.textContent=t; w.appendChild(el); setTimeout(()=>el.remove(),950);
+  },
+  loop(){
+    if(!this.parts.length){ this._act=false; if(this.ctx) this.ctx.clearRect(0,0,window.innerWidth,window.innerHeight); return; }
+    if(this.ctx) this.ctx.clearRect(0,0,window.innerWidth,window.innerHeight);
+    for(let i=this.parts.length-1;i>=0;i--){
+      const p=this.parts[i]; p.vy+=520*0.016; p.x+=p.vx*0.016; p.y+=p.vy*0.016; p.rot+=p.vrot; p.l-=0.016;
+      if(p.l<=0){ this.parts.splice(i,1); continue; }
+      if(this.ctx){
+        this.ctx.save(); this.ctx.translate(p.x,p.y); this.ctx.rotate(p.rot*Math.PI/180); this.ctx.fillStyle=p.c; this.ctx.globalAlpha=Math.min(1,p.l/0.4);
+        this.ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h); this.ctx.restore();
+      }
+    }
+    requestAnimationFrame(()=>this.loop());
+  }
+};
 const SFX={
   ctx:null,
   e(){if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(A)this.ctx=new A();}if(this.ctx?.state==='suspended')this.ctx.resume().catch(()=>{});return this.ctx;},
@@ -486,7 +529,7 @@ const AC={
 
 /* === STATE === */
 const SKEY='sling_club_v4';
-const fresh=()=>({coins:300,spins:1,stars:0,tickets:0,adsCycle:0,adsTotal:0,elo:1200,wins:0,safeWins:0,claimed:{},rainSeen:{},_sig:''});
+const fresh=()=>({coins:300,spins:1,stars:0,tickets:0,adsCycle:0,adsTotal:0,elo:1200,wins:0,safeWins:0,skinFelt:"felt",skinPuck:"gold",claimed:{},rainSeen:{},_sig:""});
 function load(){try{const r=localStorage.getItem(SKEY);if(!r){const d=fresh();d._sig=AC.sign(d);return d;}const p=JSON.parse(r);if(!AC.verify(p)){const d=fresh();d._sig=AC.sign(d);localStorage.setItem(SKEY,JSON.stringify(d));return d;}return p;}catch(_){const d=fresh();d._sig=AC.sign(d);return d;}}
 let state=load();
 function save(){state._sig=AC.sign(state);localStorage.setItem(SKEY,JSON.stringify(state));UI.sync();}
@@ -498,7 +541,9 @@ const TYPE_META={
   x2_ads:{badge:'x2 РЕКЛАМА',cls:'red',desc:'Каждая реклама идёт как +2 в марафон 100 реклам!'},
   gold_puck:{badge:'ЗОЛОТОЙ ДРОП',cls:'gold',desc:'Каждая победа в Слинг-Шайбах даёт сверху +100 монет.'},
   discount_wheel:{badge:'СКИДКА КОЛЕСА',cls:'blue',desc:'Покупка прокрута колеса за 1 500 монет вместо 2 500!'},
-  rain:{badge:'МОНЕТНЫЙ ДОЖДЬ',cls:'mint',desc:'Разовый бонус +250 монет всем активным игрокам!'}
+  ice_table:{badge:"ЛЕДЯНОЙ СТОЛ",cls:"ice",desc:"Низкое трение! Безумная скорость шайб!"},
+  mega_pockets:{badge:"ГИГАНТ-ЛУЗЫ",cls:"gold",desc:"Лузы увеличены в 1.6 раза — тотальный драйв!"},
+  rain:{badge:"МОНЕТНЫЙ ДОЖДЬ",cls:"mint",desc:"Разовый бонус +250 монет всем активным игрокам!"}
 };
 const now=()=>Date.now();
 function defaultEvents(){
@@ -681,12 +726,17 @@ window.Shop=Shop;
 
 /* === GAME 1: SLING CLUB (2D ELASTIC PUCK PHYSICS 1v1) === */
 const Sling = (() => {
+  let isTrick = false, obstacles = [], trickLeft = 2;
+  const FELT_COLS = { felt:"#144234", ice:"#0F3854", wine:"#4A1224", dark:"#1A1C22" };
+  const PUCK_COLS = { gold:"#F5B700", brass:"#D4A373", neon:"#22D3EE", ruby:"#E84A27" };
   const cv = document.getElementById('sling-canvas'), ctx = cv.getContext('2d');
   const ov = document.getElementById('sling-ov');
   let W = 0, H = 0, dpr = 1, pucks = [], pockets = [], running = false, raf = 0, last = 0;
   let turn = 'me', settling = false, meScore = 0, opScore = 0, doubleStake = false;
   let drag = null, dragT0 = 0, rings = [], aiTimer = 0;
-  const R = 16, PR = 22, FRIC = 0.982;
+  const R = 16;
+  function getPR(){ return Events.has("mega_pockets") ? 34 : 22; }
+  function getFric(){ return Events.has("ice_table") ? 0.995 : 0.982; }
 
   function resize(){
     const rect = cv.parentElement.getBoundingClientRect(); if(!rect.width) return;
@@ -698,12 +748,18 @@ const Sling = (() => {
   }
 
   function setupPucks(){
-    pucks = [];
-    const xs = [W*0.24, W*0.41, W*0.59, W*0.76];
-    xs.forEach(x => pucks.push({ x, y: 74, vx:0, vy:0, r:R, team:'op', alive:true }));
-    xs.forEach(x => pucks.push({ x, y: H-74, vx:0, vy:0, r:R, team:'me', alive:true }));
-    // Центральная бонусная шайба-мишень
-    pucks.push({ x: W/2, y: H/2, vx:0, vy:0, r:R-2, team:'star', alive:true });
+    pucks = []; obstacles = [];
+    if(isTrick){
+      trickLeft = 2;
+      pucks.push({ x: W/2, y: H - 68, vx:0, vy:0, r:R, team:"me", alive:true });
+      pucks.push({ x: W*0.26, y: 88, vx:0, vy:0, r:R-1, team:"star", alive:true });
+      obstacles = [ { x: W*0.14, y: H*0.42, w: W*0.38, h: 14 }, { x: W*0.52, y: H*0.62, w: W*0.36, h: 14 } ];
+    } else {
+      const xs = [W*0.24, W*0.41, W*0.59, W*0.76];
+      xs.forEach(x => pucks.push({ x, y: 74, vx:0, vy:0, r:R, team:"op", alive:true }));
+      xs.forEach(x => pucks.push({ x, y: H-74, vx:0, vy:0, r:R, team:"me", alive:true }));
+      pucks.push({ x: W/2, y: H/2, vx:0, vy:0, r:R-2, team:"star", alive:true });
+    }
   }
 
   function start(isDouble){
@@ -718,8 +774,8 @@ const Sling = (() => {
   }
 
   function updateHUD(){
-    document.getElementById('sc-me-lbl').textContent = 'ТЫ: ' + meScore;
-    document.getElementById('sc-op-lbl').textContent = 'КЛУБ: ' + opScore;
+    document.getElementById("sc-me-lbl").textContent = isTrick ? ("УДАРОВ: " + trickLeft) : ("ТЫ: " + meScore);
+    document.getElementById("sc-op-lbl").textContent = isTrick ? "МИШЕНЬ: ★" : ("КЛУБ: " + opScore);
     const tr = document.getElementById('sc-turn');
     tr.textContent = turn === 'me' ? (settling ? 'КАТИТСЯ...' : 'ТВОЙ ХОД') : 'ХОД КЛУБА';
     tr.style.color = turn === 'me' ? '#F5B700' : '#E84A27';
@@ -758,6 +814,7 @@ const Sling = (() => {
     const pow = (clamped / 125) * 760;
     const vx = (dx / len) * pow, vy = (dy / len) * pow;
     if(!AC.logShot(vx, vy, dtMs)) return;
+    if(isTrick){ trickLeft--; updateHUD(); }
     k.vx = vx; k.vy = vy;
     SFX.knock(clamped / 30); hap('light');
     settling = true; updateHUD();
@@ -802,7 +859,7 @@ const Sling = (() => {
     for(const p of pucks){
       if(!p.alive) continue;
       p.x += p.vx * dt; p.y += p.vy * dt;
-      p.vx *= Math.pow(FRIC, dt * 60); p.vy *= Math.pow(FRIC, dt * 60);
+      p.vx *= Math.pow(getFric(), dt * 60); p.vy *= Math.pow(getFric(), dt * 60);
       if(Math.hypot(p.vx, p.vy) < 12){ p.vx = 0; p.vy = 0; } else moving = true;
       // Стенки
       if(p.x < p.r + 8){ p.x = p.r + 8; p.vx = Math.abs(p.vx) * 0.78; SFX.knock(Math.abs(p.vx)/140); }
@@ -811,9 +868,9 @@ const Sling = (() => {
       if(p.y > H - p.r - 8){ p.y = H - p.r - 8; p.vy = -Math.abs(p.vy) * 0.78; SFX.knock(Math.abs(p.vy)/140); }
       // Лузы
       for(const pk of pockets){
-        if(Math.hypot(p.x - pk.x, p.y - pk.y) < PR){
+        if(Math.hypot(p.x - pk.x, p.y - pk.y) < getPR()){
           p.alive = false; rings.push({ x: pk.x, y: pk.y, r: 8, l: 0.45, c: p.team==='star'?'#F5B700':'#fff' });
-          SFX.pocket(); hap('medium');
+          SFX.pocket(); hap("medium"); if(p.team === "star"){ FX.stamp("★ ЗВЕЗДА!"); FX.confetti(); } else if(p.team === "op" && meScore >= 2){ FX.stamp("ДУБЛЬ!"); }
           if(p.team === 'op') meScore++;
           else if(p.team === 'me') opScore++;
           else { if(turn === 'me') meScore += 2; else opScore += 2; }
@@ -835,7 +892,7 @@ const Sling = (() => {
           if(dot > 0){
             const imp = dot * 0.92;
             a.vx -= imp * nx; a.vy -= imp * ny; b.vx += imp * nx; b.vy += imp * ny;
-            if(dot > 40) SFX.knock(dot / 120);
+            if(dot > 40){ SFX.knock(dot / 120); if(dot > 260){ const bw=document.querySelector(".board-wrap"); bw?.classList.remove("bshake"); void bw?.offsetWidth; bw?.classList.add("bshake"); } }
           }
         }
       }
@@ -847,7 +904,12 @@ const Sling = (() => {
     if(!W) return;
     ctx.clearRect(0, 0, W, H);
     // Сукно и разметка
-    ctx.fillStyle = '#144234'; ctx.fillRect(0, 0, W, H);
+    const fc = Events.has("ice_table") ? "#0F3854" : (FELT_COLS[state.skinFelt] || "#144234");
+    ctx.fillStyle = fc; ctx.fillRect(0, 0, W, H);
+    for(const ob of obstacles){
+      ctx.fillStyle = "#D4A373"; ctx.fillRect(ob.x, ob.y, ob.w, ob.h);
+      ctx.strokeStyle = "#141412"; ctx.lineWidth = 2; ctx.strokeRect(ob.x, ob.y, ob.w, ob.h);
+    }
     ctx.strokeStyle = 'rgba(255,253,249,0.22)'; ctx.lineWidth = 2;
     ctx.strokeRect(8, 8, W - 16, H - 16);
     ctx.beginPath(); ctx.moveTo(8, H/2); ctx.lineTo(W-8, H/2); ctx.stroke();
@@ -860,19 +922,28 @@ const Sling = (() => {
     // Линия прицеливания (рогатка)
     if(drag){
       const k = drag.puck, dx = k.x - drag.cx, dy = k.y - drag.cy;
-      const l = Math.min(Math.hypot(dx, dy), 125), ang = Math.atan2(dy, dx);
-      ctx.setLineDash([6, 6]); ctx.strokeStyle = '#F5B700'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x + Math.cos(ang)*l*1.45, k.y + Math.sin(ang)*l*1.45); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.strokeStyle = 'rgba(255,255,255,0.4)'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(k.x - Math.cos(ang)*l, k.y - Math.sin(ang)*l); ctx.stroke();
+      const l = Math.min(Math.hypot(dx, dy), 125);
+      let vx = (dx / (Math.hypot(dx,dy)||1)) * ((l/125)*760), vy = (dy / (Math.hypot(dx,dy)||1)) * ((l/125)*760);
+      ctx.beginPath(); ctx.moveTo(k.x, k.y);
+      let px = k.x, py = k.y, st = 0.024;
+      ctx.setLineDash([5, 5]); ctx.strokeStyle = "#F5B700"; ctx.lineWidth = 3;
+      for(let step=0; step<18; step++){
+        px += vx * st; py += vy * st;
+        if(px < R+8 || px > W-R-8){ vx *= -0.8; px = Math.max(R+8, Math.min(W-R-8, px)); }
+        if(py < R+8 || py > H-R-8){ vy *= -0.8; py = Math.max(R+8, Math.min(H-R-8, py)); }
+        ctx.lineTo(px, py);
+      }
+      ctx.stroke(); ctx.setLineDash([]);
+      ctx.strokeStyle = "rgba(255,255,255,0.45)"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(k.x, k.y); ctx.lineTo(drag.cx, drag.cy); ctx.stroke();
     }
     // Шайбы
     for(const p of pucks){
       if(!p.alive) continue;
       ctx.beginPath(); ctx.arc(p.x, p.y + 3, p.r, 0, Math.PI * 2); ctx.fillStyle = 'rgba(0,0,0,0.38)'; ctx.fill();
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-      ctx.fillStyle = p.team === 'me' ? '#F5B700' : (p.team === 'op' ? '#E84A27' : '#FFFDF9');
+      const pc = PUCK_COLS[state.skinPuck] || "#F5B700";
+      ctx.fillStyle = p.team === "me" ? pc : (p.team === "op" ? "#E84A27" : "#FFFDF9");
       ctx.fill(); ctx.lineWidth = 2.5; ctx.strokeStyle = '#141412'; ctx.stroke();
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.48, 0, Math.PI * 2);
       ctx.strokeStyle = p.team === 'star' ? '#1E50F0' : 'rgba(20,20,18,0.45)'; ctx.lineWidth = 2; ctx.stroke();
@@ -900,7 +971,12 @@ const Sling = (() => {
   }
 
   window.addEventListener('resize', resize);
-  return { start, resize, stop: () => { running = false; clearTimeout(aiTimer); } };
+  function startTrick(){
+    isTrick = true; start(false);
+    document.getElementById("sling-ov-t").textContent = "Трюковой удар дня";
+    document.getElementById("sling-ov-p").textContent = "Забей шайбу-звезду ★ за 2 удара вокруг бортиков дня! Награда: +400 монет.";
+  }
+  return { start: (d) => { isTrick = false; start(d); }, startTrick, resize, stop: () => { running = false; clearTimeout(aiTimer); } };
 })();
 window.Sling = Sling;
 
@@ -908,8 +984,22 @@ window.Sling = Sling;
 const Safe = (() => {
   const cols = ['#E84A27','#F5B700','#1E50F0','#16A34A','#141412','#9333EA'];
   let secret = [], rows = [], cur = [], over = false;
+  let isDaily = false;
+  function getDailyCode(){
+    const d = new Date(), seed = d.getFullYear()*10000 + (d.getMonth()+1)*100 + d.getDate();
+    let h = seed; const res = [];
+    for(let i=0; i<4; i++){ h = Math.imul(h ^ (h >>> 15), 0x45d9f3b); res.push(Math.abs(h % cols.length)); }
+    return res;
+  }
+  function setMode(m){
+    isDaily = m === "daily";
+    document.getElementById("safe-m-free").classList.toggle("active", !isDaily);
+    document.getElementById("safe-m-daily").classList.toggle("active", isDaily);
+    document.getElementById("safe-desc").innerHTML = isDaily ? "<b>Сейф дня</b>: один общий код для всех игроков мира! Награда: <b>+500 монет</b>." : "Обычный сейф: случайный код. Награда: +260 монет.";
+    reset();
+  }
   function reset(){
-    secret = Array.from({length:4}, () => Math.floor(Math.random()*cols.length));
+    secret = isDaily ? getDailyCode() : Array.from({length:4}, () => Math.floor(Math.random()*cols.length));
     rows = []; cur = []; over = false; render();
   }
   function pick(i){ if(over || cur.length >= 4) return; cur.push(i); SFX.tick(); render(); }
@@ -921,7 +1011,7 @@ const Safe = (() => {
     for(let i = 0; i < 4; i++){ const idx = sC.indexOf(gC[i]); if(gC[i] >= 0 && idx >= 0){ near++; sC[idx] = -1; } }
     rows.push({ guess: [...cur], exact, near }); cur = [];
     if(exact === 4){
-      over = true; state.safeWins++; const rw = 260 * Events.coinMult(); state.coins += rw; save(); Quests.render(); SFX.win(); hap('success');
+      over = true; state.safeWins++; const base = isDaily ? 500 : 260; const rw = base * Events.coinMult(); state.coins += rw; save(); Quests.render(); SFX.win(); hap("success"); FX.stamp("ВЗЛОМАН!"); FX.confetti();
       prize('СЕЙФ ВЗЛОМАН!','+' + rw + ' МОНЕТ','Код разгадан за ' + rows.length + ' попыт.!');
     }else if(rows.length >= 6){
       over = true; SFX.bad(); toast('Попытки вышли! Попробуй новый код', true);
@@ -940,7 +1030,7 @@ const Safe = (() => {
     document.getElementById('sb-pal').innerHTML = cols.map((c,i) => '<button class="sb-chip" style="background:'+c+'" onclick="Safe.pick('+i+')">'+(i+1)+'</button>').join('');
     document.getElementById('sb-go').disabled = over || cur.length < 4;
   }
-  reset(); return { reset, pick, back, submit };
+  reset(); return { reset, pick, back, submit, setMode };
 })();
 window.Safe = Safe;
 
@@ -1025,13 +1115,36 @@ window.switchPage = (p) => {
   hap('light');
 };
 window.switchGame = (g) => {
-  document.getElementById('seg-sling').classList.toggle('active', g === 'sling');
-  document.getElementById('seg-safe').classList.toggle('active', g === 'safe');
-  document.getElementById('wrap-sling').style.display = g === 'sling' ? 'block' : 'none';
-  document.getElementById('wrap-safe').style.display = g === 'safe' ? 'block' : 'none';
-  if(g === 'sling') Sling.resize();
+  document.getElementById("seg-sling")?.classList.toggle("active", g === "sling");
+  document.getElementById("seg-trick")?.classList.toggle("active", g === "trick");
+  document.getElementById("seg-safe")?.classList.toggle("active", g === "safe");
+  document.getElementById("wrap-sling").style.display = (g === "sling" || g === "trick") ? "block" : "none";
+  document.getElementById("wrap-safe").style.display = g === "safe" ? "block" : "none";
+  if(g === "trick") Sling.startTrick();
+  else if(g === "sling") Sling.start(false);
 };
 
+const Skins = {
+  felt:[{id:"felt",name:"Зелёный",c:"#144234"},{id:"ice",name:"Лёд",c:"#0F3854"},{id:"wine",name:"Бордо",c:"#4A1224"},{id:"dark",name:"Графит",c:"#1A1C22"}],
+  puck:[{id:"gold",name:"Золото",c:"#F5B700"},{id:"brass",name:"Латунь",c:"#D4A373"},{id:"neon",name:"Неон",c:"#22D3EE"},{id:"ruby",name:"Рубин",c:"#E84A27"}],
+  setFelt(id){ state.skinFelt = id; save(); this.render(); Sling.resize(); toast("Сукно: "+id); },
+  setPuck(id){ state.skinPuck = id; save(); this.render(); Sling.resize(); toast("Шайба: "+id); },
+  render(){
+    const fBox = document.getElementById("skin-felt"), pBox = document.getElementById("skin-puck");
+    if(fBox) fBox.innerHTML = this.felt.map(s => `<div class="skin-b ${state.skinFelt===s.id?"on":""}" onclick="Skins.setFelt('${s.id}')"><div class="skin-sw" style="background:${s.c}"></div>${s.name}</div>`).join("");
+    if(pBox) pBox.innerHTML = this.puck.map(s => `<div class="skin-b ${state.skinPuck===s.id?"on":""}" onclick="Skins.setPuck('${s.id}')"><div class="skin-sw" style="background:${s.c}"></div>${s.name}</div>`).join("");
+  }
+};
+window.Skins = Skins;
+const Ref = {
+  share(){
+    const uid = tg?.initDataUnsafe?.user?.id || "club";
+    const link = "https://t.me/share/url?url=" + encodeURIComponent(location.origin + location.pathname + "?ref=" + uid) + "&text=" + encodeURIComponent("Сразись со мной в SLING CLUB! Заходи и забери бонус!");
+    try{ tg?.openTelegramLink ? tg.openTelegramLink(link) : window.open(link, "_blank"); }catch(_){}
+    toast("Ссылка скопирована!");
+  }
+};
+window.Ref = Ref;
 const QA = {
   ads(n){ state.adsTotal += n; state.adsCycle += n; save(); Quests.render(); toast('QA: +' + n + ' реклам'); },
   hack(){ const r = JSON.parse(localStorage.getItem(SKEY)); r.coins = 999999; localStorage.setItem(SKEY, JSON.stringify(r)); state = load(); UI.sync(); }
@@ -1044,7 +1157,10 @@ if(IS_QA){
   requestAnimationFrame(fl);
 }
 
-UI.sync(); UI.ac(); Quests.render(); Events.render(); Sling.resize();
+UI.sync(); UI.ac(); Quests.render(); Events.render(); Sling.resize(); Skins.render(); FX.init();
+const prms = new URLSearchParams(location.search);
+const isAdmin = IS_QA || prms.has("admin") || [tg?.initDataUnsafe?.user?.id].filter(Boolean).includes(123456789);
+if(!isAdmin){ const g=document.getElementById("adm-gear"); if(g) g.style.display="none"; const eb=document.getElementById("adm-btn-ev"); if(eb) eb.style.display="none"; }
 setInterval(() => Events.tickRibbon(), 1000);
 })();
 </script>
